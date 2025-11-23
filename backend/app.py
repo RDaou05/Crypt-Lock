@@ -38,6 +38,8 @@ def decrypt_password():
 
 @app.route('/api/passwords', methods=['POST'])
 def save_password():
+    if not db:
+        return jsonify({'error': 'Firebase not configured'}), 500
     data = request.json
     doc_ref = db.collection('passwords').document()
     doc_ref.set({
@@ -51,6 +53,8 @@ def save_password():
 
 @app.route('/api/passwords/<user_id>', methods=['GET'])
 def get_passwords(user_id):
+    if not db:
+        return jsonify([])
     passwords = []
     docs = db.collection('passwords').where('userId', '==', user_id).stream()
     for doc in docs:
@@ -61,6 +65,8 @@ def get_passwords(user_id):
 
 @app.route('/api/passwords/<password_id>', methods=['DELETE'])
 def delete_password(password_id):
+    if not db:
+        return jsonify({'error': 'Firebase not configured'}), 500
     db.collection('passwords').document(password_id).delete()
     return jsonify({'success': True})
 

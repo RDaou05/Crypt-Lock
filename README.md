@@ -17,9 +17,9 @@ A secure password manager built with React, Firebase, and Python.
 ## Setup on New PC
 
 ### Prerequisites
-- Python 3.7+ installed
-- Node.js 14+ installed
-- Git installed
+- **Python 3.7+**: Download from https://www.python.org/downloads/ (Check "Add Python to PATH" during installation)
+- **Node.js 14+**: Download from https://nodejs.org/
+- **Git**: Download from https://git-scm.com/
 
 ### Installation Steps
 
@@ -30,9 +30,18 @@ cd Crypt-Lock
 ```
 
 2. **Install backend dependencies:**
+
+**Windows:**
 ```bash
 cd backend
-pip install -r requirements.txt
+python -m pip install -r requirements.txt
+cd ..
+```
+
+**Mac/Linux:**
+```bash
+cd backend
+pip3 install -r requirements.txt
 cd ..
 ```
 
@@ -59,9 +68,25 @@ cd ..
    ```
 
 5. **Run the desktop app:**
+
+**Windows:**
 ```bash
 run.bat
 ```
+
+**Mac/Linux:**
+```bash
+chmod +x run.sh
+./run.sh
+```
+
+## Troubleshooting
+
+**"pip not found" error:**
+- Install Python from https://www.python.org/downloads/
+- During installation, check "Add Python to PATH"
+- Or use: `python -m pip install -r requirements.txt` instead of `pip install -r requirements.txt`
+- Restart your terminal after installing Python
 
 ## Configuration
 1. Create Firebase project at https://console.firebase.google.com
