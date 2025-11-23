@@ -14,44 +14,53 @@ A secure password manager built with React, Firebase, and Python.
 - **Database**: Firebase Firestore
 - **Authentication**: Firebase Auth
 
-## Setup
+## Setup on New PC
 
-### Quick Start (Windows)
-1. Install dependencies:
+### Prerequisites
+- Python 3.7+ installed
+- Node.js 14+ installed
+- Git installed
+
+### Installation Steps
+
+1. **Clone the repository:**
+```bash
+git clone <your-repo-url>
+cd Crypt-Lock
+```
+
+2. **Install backend dependencies:**
 ```bash
 cd backend
 pip install -r requirements.txt
 cd ..
+```
+
+3. **Install frontend dependencies:**
+```bash
 cd frontend
 npm install
 cd ..
 ```
 
-2. Configure Firebase (see Configuration section below)
+4. **Configure Firebase:**
+   - Go to https://console.firebase.google.com
+   - Create project → Enable Authentication (Email/Password) + Firestore
+   - Download service account key → save as `backend/firebase-key.json`
+   - Get web config → create `frontend/.env` with:
+   ```env
+   REACT_APP_FIREBASE_API_KEY=your_key
+   REACT_APP_FIREBASE_AUTH_DOMAIN=your_domain
+   REACT_APP_FIREBASE_PROJECT_ID=your_project_id
+   REACT_APP_FIREBASE_STORAGE_BUCKET=your_bucket
+   REACT_APP_FIREBASE_MESSAGING_SENDER_ID=your_sender_id
+   REACT_APP_FIREBASE_APP_ID=your_app_id
+   REACT_APP_API_URL=http://localhost:5000
+   ```
 
-3. Run desktop app:
+5. **Run the desktop app:**
 ```bash
 run.bat
-```
-
-Or run in browser:
-```bash
-start.bat
-```
-
-### Manual Setup
-**Backend:**
-```bash
-cd backend
-pip install -r requirements.txt
-python app.py
-```
-
-**Frontend:**
-```bash
-cd frontend
-npm install
-npm start
 ```
 
 ## Configuration
