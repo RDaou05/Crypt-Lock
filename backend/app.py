@@ -1,0 +1,65 @@
+from flask import Flask, request, jsonify
+from flask_cors import CORS
+from cryptography.fernet import Fernet
+import firebase_admin
+from firebase_admin import credentials, firestore
+import base64
+import os
+
+app = Flask(__name__)
+CORS(app)
+
+# Initialize Firebase
+firebase_key_path = os.path.join(os.path.dirname(__file__), 'firebase-key.json')
+cred = credentials.Certificate(firebase_key_path)
+firebase_admin.initialize_app(cred)
+db = firestore.client()
+
+def get_cipher(user_key):
+    key = base64.urlsafe_b64encode(user_key.encode().ljust(32)[:32])
+    return Fernet(key)
+
+@app.route('/api/encrypt', methods=['POST'])
+def encrypt_password():
+    data = request.json
+    cipher = get_cipher(data['userKey'])
+    encrypted = cipher.encrypt(data['password'].encode()).decode()
+    return jsonify({'encrypted': encrypted})
+
+@app.route('/api/decrypt', methods=['POST'])
+def decrypt_password():
+    data = request.json
+    cipher = get_cipher(data['userKey'])
+    decrypted = cipher.decrypt(data['encrypted'].encode()).decode()
+    return jsonify({'decrypted': decrypted})
+
+@app.route('/api/passwords', methods=['POST'])
+def save_password():
+    data = request.json
+    doc_ref = db.collection('passwords').document()
+    doc_ref.set({
+        'userId': data['userId'],
+        'website': data['website'],
+        'username': data['username'],
+        'password': data['password'],
+        'createdAt': firestore.SERVER_TIMESTAMP
+    })
+    return jsonify({'id': doc_ref.id, 'success': True})
+
+@app.route('/api/passwords/<user_id>', methods=['GET'])
+def get_passwords(user_id):
+    passwords = []
+    docs = db.collection('passwords').where('userId', '==', user_id).stream()
+    for doc in docs:
+        password_data = doc.to_dict()
+        password_data['id'] = doc.id
+        passwords.append(password_data)
+    return jsonify(passwords)
+
+@app.route('/api/passwords/<password_id>', methods=['DELETE'])
+def delete_password(password_id):
+    db.collection('passwords').document(password_id).delete()
+    return jsonify({'success': True})
+
+if __name__ == '__main__':
+    app.run(debug=True, port=5000)

@@ -1,0 +1,10 @@
+.app {
+  width: 100%;
+  max-width: 1200px;
+}
+
+.loading {
+  color: white;
+  font-size: 24px;
+  text-align: center;
+}
