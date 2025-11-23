@@ -15,5 +15,5 @@ if __name__ == '__main__':
     flask_thread.start()
     time.sleep(2)
     
-    webview.create_window('Crypt Lock', 'http://localhost:3002', width=1200, height=800)
+    webview.create_window('Crypt Lock', 'http://localhost:3000', width=1200, height=800)
     webview.start()

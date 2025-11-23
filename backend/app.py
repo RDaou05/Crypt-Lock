@@ -9,11 +9,14 @@ import os
 app = Flask(__name__)
 CORS(app)
 
-# Initialize Firebase
-firebase_key_path = os.path.join(os.path.dirname(__file__), 'firebase-key.json')
-cred = credentials.Certificate(firebase_key_path)
-firebase_admin.initialize_app(cred)
-db = firestore.client()
+# Initialize Firebase (skip if no valid key)
+try:
+    firebase_key_path = os.path.join(os.path.dirname(__file__), 'firebase-key.json')
+    cred = credentials.Certificate(firebase_key_path)
+    firebase_admin.initialize_app(cred)
+    db = firestore.client()
+except:
+    db = None
 
 def get_cipher(user_key):
     key = base64.urlsafe_b64encode(user_key.encode().ljust(32)[:32])
