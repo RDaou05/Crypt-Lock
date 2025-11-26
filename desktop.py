@@ -31,5 +31,11 @@ if __name__ == '__main__':
     
     port = wait_for_react()
     
-    window = webview.create_window('Crypt Lock', f'http://localhost:{port}', width=1200, height=800)
+    window = webview.create_window(
+        'Crypt Lock', 
+        f'http://localhost:{port}', 
+        width=1200, 
+        height=800
+    )
+    
     webview.start(debug=True)
