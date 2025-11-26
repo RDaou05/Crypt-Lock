@@ -217,6 +217,40 @@ function Dashboard({ user, onLogout }) {
     }
   }, [searchTerm, passwords, masterKey]);
 
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.ctrlKey && e.key === 'l') {
+        e.preventDefault();
+        handleLock();
+      }
+    };
+
+    const handleMouseButtons = (e) => {
+      if (e.button === 3 || e.button === 4) {
+        e.preventDefault();
+        return false;
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('mousedown', handleMouseButtons);
+    window.addEventListener('mouseup', handleMouseButtons);
+
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('mousedown', handleMouseButtons);
+      window.removeEventListener('mouseup', handleMouseButtons);
+    };
+  }, []);
+
+  const handleLock = () => {
+    setMasterKey('');
+    setPasswords([]);
+    setDecryptedCache({});
+    setSearchTerm('');
+    setCurrentView('passwords');
+  };
+
   if (!masterKey) {
     return (
       <div className="master-key-container">
@@ -316,9 +350,9 @@ function Dashboard({ user, onLogout }) {
             </button>
           </div>
           <div className="sidebar-footer">
-            <div className="sidebar-lock">
+            <button className="sidebar-lock" onClick={handleLock} title="Lock (Ctrl+L)">
               <MdLock />
-            </div>
+            </button>
           </div>
         </div>
 
