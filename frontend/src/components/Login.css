@@ -6,70 +6,97 @@
 }
 
 .login-box {
-  background: white;
-  padding: 40px;
-  border-radius: 20px;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  background: #2a2a2a;
+  padding: 50px;
+  border-radius: 16px;
+  border: 1px solid #3a3a3a;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
   width: 100%;
-  max-width: 400px;
+  max-width: 420px;
 }
 
 .login-box h1 {
   text-align: center;
-  color: #667eea;
-  margin-bottom: 10px;
+  color: #ffd700;
+  margin-bottom: 8px;
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.5px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
 }
 
 .subtitle {
   text-align: center;
-  color: #666;
-  margin-bottom: 30px;
+  color: #999;
+  margin-bottom: 40px;
+  font-size: 14px;
+  font-weight: 400;
 }
 
 .login-box input {
   width: 100%;
-  padding: 15px;
-  margin-bottom: 15px;
-  border: 2px solid #e0e0e0;
-  border-radius: 10px;
-  font-size: 16px;
+  padding: 16px;
+  margin-bottom: 16px;
+  background: #1a1a1a;
+  border: 1px solid #3a3a3a;
+  border-radius: 8px;
+  font-size: 15px;
+  color: #fff;
+  transition: all 0.2s;
 }
 
 .login-box input:focus {
   outline: none;
-  border-color: #667eea;
+  border-color: #ffd700;
+  background: #222;
+}
+
+.login-box input::placeholder {
+  color: #666;
 }
 
 .login-box button {
   width: 100%;
-  padding: 15px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  color: white;
+  padding: 16px;
+  background: #ffd700;
+  color: #000;
   border: none;
-  border-radius: 10px;
+  border-radius: 8px;
   font-size: 16px;
-  font-weight: bold;
+  font-weight: 600;
   cursor: pointer;
+  transition: all 0.2s;
 }
 
 .login-box button:hover {
-  opacity: 0.9;
+  background: #ffed4e;
+  transform: translateY(-1px);
 }
 
 .error {
-  color: #e74c3c;
+  color: #ff6b6b;
   margin-bottom: 15px;
-  font-size: 14px;
+  font-size: 13px;
+  text-align: center;
 }
 
 .toggle {
   text-align: center;
-  margin-top: 20px;
-  color: #666;
+  margin-top: 24px;
+  color: #999;
+  font-size: 14px;
 }
 
 .toggle span {
-  color: #667eea;
+  color: #ffd700;
   cursor: pointer;
-  font-weight: bold;
+  font-weight: 600;
+  transition: color 0.2s;
+}
+
+.toggle span:hover {
+  color: #ffed4e;
 }

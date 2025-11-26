@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { MdVisibility, MdVisibilityOff, MdDelete, MdContentCopy } from 'react-icons/md';
 import './PasswordList.css';
 
 function PasswordList({ passwords, onDelete, onDecrypt }) {
@@ -27,12 +28,12 @@ function PasswordList({ passwords, onDelete, onDecrypt }) {
             <div className="password-field">
               <span>{revealed[item.id] || '••••••••'}</span>
               <button onClick={() => toggleReveal(item.id, item.password)}>
-                {revealed[item.id] ? '🙈' : '👁️'}
+                {revealed[item.id] ? <MdVisibilityOff /> : <MdVisibility />}
               </button>
             </div>
           </div>
           <button className="delete-btn" onClick={() => onDelete(item.id)}>
-            🗑️
+            <MdDelete />
           </button>
         </div>
       ))}

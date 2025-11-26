@@ -5,9 +5,10 @@ import firebase_admin
 from firebase_admin import credentials, firestore
 import base64
 import os
+import hashlib
 
 app = Flask(__name__)
-CORS(app)
+CORS(app, resources={r"/api/*": {"origins": "*", "methods": ["GET", "POST", "DELETE", "OPTIONS"], "allow_headers": ["Content-Type"]}})
 
 # Initialize Firebase (skip if no valid key)
 try:
@@ -69,6 +70,48 @@ def delete_password(password_id):
         return jsonify({'error': 'Firebase not configured'}), 500
     db.collection('passwords').document(password_id).delete()
     return jsonify({'success': True})
+
+@app.route('/api/set-master-key', methods=['POST', 'OPTIONS'])
+def set_master_key():
+    if request.method == 'OPTIONS':
+        return '', 200
+    if not db:
+        return jsonify({'error': 'Firebase not configured'}), 500
+    data = request.json
+    user_id = data['userId']
+    master_key = data['masterKey']
+    
+    hashed = hashlib.sha256(master_key.encode()).hexdigest()
+    
+    db.collection('master_keys').document(user_id).set({
+        'hash': hashed
+    })
+    return jsonify({'success': True})
+
+@app.route('/api/verify-master-key', methods=['POST', 'OPTIONS'])
+def verify_master_key():
+    if request.method == 'OPTIONS':
+        return '', 200
+    if not db:
+        return jsonify({'valid': False}), 500
+    data = request.json
+    user_id = data['userId']
+    master_key = data['masterKey']
+    
+    hashed = hashlib.sha256(master_key.encode()).hexdigest()
+    
+    doc = db.collection('master_keys').document(user_id).get()
+    if doc.exists:
+        stored_hash = doc.to_dict().get('hash')
+        return jsonify({'valid': hashed == stored_hash})
+    return jsonify({'valid': False})
+
+@app.route('/api/master-key-exists/<user_id>', methods=['GET'])
+def master_key_exists(user_id):
+    if not db:
+        return jsonify({'exists': False})
+    doc = db.collection('master_keys').document(user_id).get()
+    return jsonify({'exists': doc.exists})
 
 if __name__ == '__main__':
     app.run(debug=True, port=5000)
