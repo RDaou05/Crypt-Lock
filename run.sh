@@ -1,9 +1,16 @@
 #!/bin/bash
 echo "Starting Crypt Lock Desktop App..."
 
+# Kill any existing processes
+echo "Stopping existing processes..."
+pkill -f "react-scripts start" 2>/dev/null
+pkill -f "python.*app.py" 2>/dev/null
+sleep 2
+
 # Start React in background
+echo "Starting React frontend..."
 cd frontend
-BROWSER=none npm start &
+BROWSER=none PORT=3000 npm start &
 REACT_PID=$!
 cd ..
 
@@ -11,13 +18,6 @@ cd ..
 echo "Waiting for React to start..."
 sleep 8
 
-# Check if React started successfully
-if ps -p $REACT_PID > /dev/null; then
-    echo "React started on port 3000"
-else
-    echo "Failed to start React"
-    exit 1
-fi
-
 # Start desktop app
-python3 desktop.py
+echo "Starting desktop app..."
+/Library/Frameworks/Python.framework/Versions/3.11/bin/python3 desktop.py
