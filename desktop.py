@@ -9,7 +9,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from backend.app import app
 
 def start_flask():
-    app.run(port=5000, debug=False, use_reloader=False)
+    app.run(port=5002, debug=False, use_reloader=False, host='127.0.0.1')
 
 def is_port_in_use(port):
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:

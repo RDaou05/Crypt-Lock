@@ -7,7 +7,7 @@ import Settings from './Settings';
 import SecurityDashboard from './SecurityDashboard';
 import './Dashboard.css';
 
-const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000';
+const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:5001';
 
 function Dashboard({ user, onLogout }) {
   const [passwords, setPasswords] = useState([]);

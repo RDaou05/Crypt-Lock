@@ -8,7 +8,35 @@ import os
 import hashlib
 
 app = Flask(__name__)
-CORS(app, resources={r"/api/*": {"origins": "*", "methods": ["GET", "POST", "DELETE", "OPTIONS"], "allow_headers": ["Content-Type"]}})
+
+# Complete CORS setup
+CORS(app, 
+     origins=["http://localhost:3000", "http://127.0.0.1:3000"],
+     methods=["GET", "POST", "DELETE", "OPTIONS"],
+     allow_headers=["Content-Type", "Authorization"],
+     supports_credentials=True)
+
+@app.before_request
+def handle_preflight():
+    if request.method == "OPTIONS":
+        response = jsonify({})
+        origin = request.headers.get('Origin')
+        if origin in ['http://localhost:3000', 'http://127.0.0.1:3000']:
+            response.headers['Access-Control-Allow-Origin'] = origin
+        response.headers['Access-Control-Allow-Headers'] = 'Content-Type,Authorization'
+        response.headers['Access-Control-Allow-Methods'] = 'GET,POST,DELETE,OPTIONS'
+        response.headers['Access-Control-Allow-Credentials'] = 'true'
+        return response
+
+@app.after_request
+def after_request(response):
+    origin = request.headers.get('Origin')
+    if origin in ['http://localhost:3000', 'http://127.0.0.1:3000']:
+        response.headers['Access-Control-Allow-Origin'] = origin
+    response.headers['Access-Control-Allow-Headers'] = 'Content-Type,Authorization'
+    response.headers['Access-Control-Allow-Methods'] = 'GET,POST,DELETE,OPTIONS'
+    response.headers['Access-Control-Allow-Credentials'] = 'true'
+    return response
 
 # Initialize Firebase (skip if no valid key)
 try:
@@ -71,10 +99,8 @@ def delete_password(password_id):
     db.collection('passwords').document(password_id).delete()
     return jsonify({'success': True})
 
-@app.route('/api/set-master-key', methods=['POST', 'OPTIONS'])
+@app.route('/api/set-master-key', methods=['POST'])
 def set_master_key():
-    if request.method == 'OPTIONS':
-        return '', 200
     if not db:
         return jsonify({'error': 'Firebase not configured'}), 500
     data = request.json
@@ -88,10 +114,8 @@ def set_master_key():
     })
     return jsonify({'success': True})
 
-@app.route('/api/verify-master-key', methods=['POST', 'OPTIONS'])
+@app.route('/api/verify-master-key', methods=['POST'])
 def verify_master_key():
-    if request.method == 'OPTIONS':
-        return '', 200
     if not db:
         return jsonify({'valid': False}), 500
     data = request.json
@@ -114,4 +138,4 @@ def master_key_exists(user_id):
     return jsonify({'exists': doc.exists})
 
 if __name__ == '__main__':
-    app.run(debug=True, port=5000)
+    app.run(debug=True, port=5002, host='127.0.0.1')
