@@ -46,9 +46,12 @@ function Dashboard({ user, onLogout }) {
 
   const checkMasterKeyExists = async () => {
     try {
+      console.log('Checking master key for user:', user.uid);
       const response = await axios.get(`${API_URL}/api/master-key-exists/${user.uid}`);
+      console.log('Master key exists response:', response.data);
       setIsSettingMasterKey(!response.data.exists);
     } catch (error) {
+      console.error('Error checking master key:', error);
       setIsSettingMasterKey(true);
     }
   };

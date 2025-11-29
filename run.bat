@@ -1,4 +1,4 @@
 @echo off
 echo Starting Crypt Lock Desktop App...
-start /B cmd /c "cd frontend && set BROWSER=none && npm start"
+start /B cmd /c "cd frontend && npm start"
 python desktop.py
