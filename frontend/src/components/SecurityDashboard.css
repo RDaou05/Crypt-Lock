@@ -29,8 +29,8 @@
 
 .security-grid {
   display: grid;
-  grid-template-columns: 400px 1fr;
-  gap: 24px;
+  grid-template-columns: 380px 1fr;
+  gap: 32px;
   height: calc(100% - 100px);
 }
 
@@ -184,7 +184,7 @@
 .security-issues {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
-  gap: 16px;
+  gap: 24px;
   align-content: start;
 }
 
@@ -192,43 +192,108 @@
   background: #2a2a2a;
   border: 1px solid #3a3a3a;
   border-radius: 12px;
-  padding: 20px;
+  padding: 24px;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.issue-card:hover {
+  border-color: #4a4a4a;
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
 }
 
 .issue-header {
   display: flex;
   align-items: center;
-  gap: 8px;
-  color: #999;
-  font-size: 13px;
-  margin-bottom: 12px;
+  justify-content: space-between;
+  margin-bottom: 16px;
 }
 
-.issue-header svg {
-  font-size: 20px;
+.issue-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #999;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.issue-title svg {
+  font-size: 22px;
+}
+
+.issue-expand {
+  color: #666;
+  font-size: 24px;
+  display: flex;
+  align-items: center;
+  transition: all 0.3s;
+}
+
+.issue-card:hover .issue-expand {
+  color: #ffd700;
+  filter: drop-shadow(0 0 8px #ffd700);
+  animation: glow-pulse 2s ease-in-out infinite;
+}
+
+@keyframes glow-pulse {
+  0%, 100% {
+    filter: drop-shadow(0 0 8px #ffd700);
+  }
+  50% {
+    filter: drop-shadow(0 0 16px #ffd700);
+  }
 }
 
 .issue-count {
   color: #fff;
-  font-size: 36px;
+  font-size: 42px;
   font-weight: 700;
-  margin-bottom: 12px;
+  margin-bottom: 16px;
 }
 
 .issue-list {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  max-height: 120px;
+  gap: 8px;
+  max-height: 300px;
   overflow-y: auto;
+  padding-right: 8px;
+}
+
+.issue-list::-webkit-scrollbar {
+  width: 6px;
+}
+
+.issue-list::-webkit-scrollbar-track {
+  background: #1a1a1a;
+  border-radius: 3px;
+}
+
+.issue-list::-webkit-scrollbar-thumb {
+  background: #4a4a4a;
+  border-radius: 3px;
+}
+
+.issue-list::-webkit-scrollbar-thumb:hover {
+  background: #5a5a5a;
 }
 
 .issue-item {
-  color: #666;
-  font-size: 12px;
-  padding: 6px 10px;
+  color: #999;
+  font-size: 13px;
+  padding: 10px 14px;
   background: #1a1a1a;
-  border-radius: 6px;
+  border-radius: 8px;
+  border: 1px solid #2a2a2a;
+  transition: all 0.2s;
+}
+
+.issue-item:hover {
+  background: #222;
+  border-color: #3a3a3a;
+  color: #ffd700;
 }
 
 @media (max-width: 1200px) {

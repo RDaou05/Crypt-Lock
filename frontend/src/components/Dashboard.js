@@ -6,6 +6,7 @@ import PasswordList from './PasswordList';
 import Settings from './Settings';
 import SecurityDashboard from './SecurityDashboard';
 import './Dashboard.css';
+import './DeleteModal.css';
 
 const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:5001';
 
@@ -17,6 +18,7 @@ function Dashboard({ user, onLogout }) {
   const [confirmKey, setConfirmKey] = useState('');
   const [showForm, setShowForm] = useState(false);
   const [editingPassword, setEditingPassword] = useState(null);
+  const [deleteConfirm, setDeleteConfirm] = useState(null);
   const [error, setError] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
   const [showSettings, setShowSettings] = useState(false);
@@ -140,6 +142,12 @@ function Dashboard({ user, onLogout }) {
       };
       
       setPasswords([newPassword, ...passwords.filter(p => p.id !== editingPassword?.id)]);
+      
+      // Clear validation cache if website URL changed
+      if (editingPassword && editingPassword.website !== website) {
+        setDecryptedCache({});
+      }
+      
       setShowForm(false);
       setEditingPassword(null);
     } catch (error) {
@@ -159,10 +167,10 @@ function Dashboard({ user, onLogout }) {
   };
 
   const handleDeletePassword = async (id) => {
-    if (!window.confirm('Delete this password?')) return;
     try {
       await axios.delete(`${API_URL}/api/passwords/${id}`);
-      loadPasswords();
+      setPasswords(passwords.filter(p => p.id !== id));
+      setDeleteConfirm(null);
     } catch (error) {
       console.error('Error deleting password:', error);
     }
@@ -428,7 +436,7 @@ function Dashboard({ user, onLogout }) {
               
               <PasswordList
                 passwords={filteredPasswords}
-                onDelete={handleDeletePassword}
+                onDelete={(item) => setDeleteConfirm(item)}
                 onDecrypt={handleDecrypt}
                 onEdit={handleEditPassword}
               />
@@ -440,6 +448,19 @@ function Dashboard({ user, onLogout }) {
       </div>
 
       {showSettings && <Settings user={user} onClose={() => setShowSettings(false)} onLogout={onLogout} />}
+      
+      {deleteConfirm && (
+        <div className="delete-modal-overlay" onClick={() => setDeleteConfirm(null)}>
+          <div className="delete-modal" onClick={(e) => e.stopPropagation()}>
+            <h3>Delete Password?</h3>
+            <p>Are you sure you want to delete the password for <strong>{deleteConfirm.website}</strong>?</p>
+            <div className="delete-modal-actions">
+              <button className="btn-cancel" onClick={() => setDeleteConfirm(null)}>Cancel</button>
+              <button className="btn-delete" onClick={() => handleDeletePassword(deleteConfirm.id)}>Delete</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

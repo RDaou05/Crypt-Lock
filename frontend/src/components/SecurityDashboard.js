@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { MdWarning, MdError, MdRefresh, MdContentCopy } from 'react-icons/md';
+import { MdWarning, MdError, MdRefresh, MdContentCopy, MdExpandMore, MdExpandLess } from 'react-icons/md';
 import './SecurityDashboard.css';
 
 function SecurityDashboard({ passwords, onDecrypt }) {
@@ -16,6 +16,7 @@ function SecurityDashboard({ passwords, onDecrypt }) {
   const [includeNumbers, setIncludeNumbers] = useState(true);
   const [includeUppercase, setIncludeUppercase] = useState(true);
   const [includeLowercase, setIncludeLowercase] = useState(true);
+  const [expandedCard, setExpandedCard] = useState(null);
 
   useEffect(() => {
     analyzePasswords();
@@ -211,13 +212,20 @@ function SecurityDashboard({ passwords, onDecrypt }) {
             </div>
 
             <div className="security-issues">
-              <div className="issue-card">
+              <div className="issue-card" onClick={() => setExpandedCard(expandedCard === 'weak' ? null : 'weak')}>
                 <div className="issue-header">
-                  <MdError style={{ color: '#ff6b6b' }} />
-                  <span>Weak Passwords</span>
+                  <div className="issue-title">
+                    <MdError style={{ color: '#ff6b6b' }} />
+                    <span>Weak Passwords</span>
+                  </div>
+                  {analysis.weak.length > 0 && (
+                    <div className="issue-expand">
+                      {expandedCard === 'weak' ? <MdExpandLess /> : <MdExpandMore />}
+                    </div>
+                  )}
                 </div>
                 <div className="issue-count">{analysis.weak.length}</div>
-                {analysis.weak.length > 0 && (
+                {analysis.weak.length > 0 && expandedCard === 'weak' && (
                   <div className="issue-list">
                     {analysis.weak.map(item => (
                       <div key={item.id} className="issue-item">{item.website}</div>
@@ -226,13 +234,20 @@ function SecurityDashboard({ passwords, onDecrypt }) {
                 )}
               </div>
 
-              <div className="issue-card">
+              <div className="issue-card" onClick={() => setExpandedCard(expandedCard === 'reused' ? null : 'reused')}>
                 <div className="issue-header">
-                  <MdWarning style={{ color: '#ffd700' }} />
-                  <span>Reused Passwords</span>
+                  <div className="issue-title">
+                    <MdWarning style={{ color: '#ffd700' }} />
+                    <span>Reused Passwords</span>
+                  </div>
+                  {analysis.reused.length > 0 && (
+                    <div className="issue-expand">
+                      {expandedCard === 'reused' ? <MdExpandLess /> : <MdExpandMore />}
+                    </div>
+                  )}
                 </div>
                 <div className="issue-count">{analysis.reused.length}</div>
-                {analysis.reused.length > 0 && (
+                {analysis.reused.length > 0 && expandedCard === 'reused' && (
                   <div className="issue-list">
                     {analysis.reused.map(item => (
                       <div key={item.id} className="issue-item">{item.website}</div>
@@ -241,13 +256,20 @@ function SecurityDashboard({ passwords, onDecrypt }) {
                 )}
               </div>
 
-              <div className="issue-card">
+              <div className="issue-card" onClick={() => setExpandedCard(expandedCard === 'breached' ? null : 'breached')}>
                 <div className="issue-header">
-                  <MdError style={{ color: '#ff6b6b' }} />
-                  <span>Breached Services</span>
+                  <div className="issue-title">
+                    <MdError style={{ color: '#ff6b6b' }} />
+                    <span>Breached Services</span>
+                  </div>
+                  {analysis.breached.length > 0 && (
+                    <div className="issue-expand">
+                      {expandedCard === 'breached' ? <MdExpandLess /> : <MdExpandMore />}
+                    </div>
+                  )}
                 </div>
                 <div className="issue-count">{analysis.breached.length}</div>
-                {analysis.breached.length > 0 && (
+                {analysis.breached.length > 0 && expandedCard === 'breached' && (
                   <div className="issue-list">
                     {analysis.breached.map(item => (
                       <div key={item.id} className="issue-item">{item.website}</div>
@@ -256,13 +278,20 @@ function SecurityDashboard({ passwords, onDecrypt }) {
                 )}
               </div>
 
-              <div className="issue-card">
+              <div className="issue-card" onClick={() => setExpandedCard(expandedCard === 'old' ? null : 'old')}>
                 <div className="issue-header">
-                  <MdWarning style={{ color: '#ffd700' }} />
-                  <span>Old Passwords (90+ days)</span>
+                  <div className="issue-title">
+                    <MdWarning style={{ color: '#ffd700' }} />
+                    <span>Old Passwords (90+ days)</span>
+                  </div>
+                  {analysis.old.length > 0 && (
+                    <div className="issue-expand">
+                      {expandedCard === 'old' ? <MdExpandLess /> : <MdExpandMore />}
+                    </div>
+                  )}
                 </div>
                 <div className="issue-count">{analysis.old.length}</div>
-                {analysis.old.length > 0 && (
+                {analysis.old.length > 0 && expandedCard === 'old' && (
                   <div className="issue-list">
                     {analysis.old.map(item => (
                       <div key={item.id} className="issue-item">{item.website}</div>

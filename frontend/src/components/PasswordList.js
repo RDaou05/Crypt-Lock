@@ -10,17 +10,22 @@ function PasswordList({ passwords, onDelete, onDecrypt, onEdit }) {
   useEffect(() => {
     passwords.forEach(async (item) => {
       const domain = getWebsiteDomain(item.website);
-      if (domain && !validDomains[item.id]) {
-        try {
-          const response = await fetch(`https://${domain}`, { 
-            method: 'HEAD', 
-            mode: 'no-cors',
-            cache: 'no-cache'
-          });
-          setValidDomains(prev => ({ ...prev, [item.id]: true }));
-        } catch {
-          setValidDomains(prev => ({ ...prev, [item.id]: false }));
+      if (domain) {
+        // Check if we need to revalidate
+        if (validDomains[item.id] === undefined) {
+          try {
+            const response = await fetch(`https://${domain}`, { 
+              method: 'HEAD', 
+              mode: 'no-cors',
+              cache: 'no-cache'
+            });
+            setValidDomains(prev => ({ ...prev, [item.id]: true }));
+          } catch {
+            setValidDomains(prev => ({ ...prev, [item.id]: false }));
+          }
         }
+      } else {
+        setValidDomains(prev => ({ ...prev, [item.id]: false }));
       }
     });
   }, [passwords]);
@@ -54,6 +59,13 @@ function PasswordList({ passwords, onDelete, onDecrypt, onEdit }) {
     setImageErrors(prev => ({ ...prev, [id]: true }));
   };
 
+  const handleImageLoad = (e, id) => {
+    // Check if it's Google's default globe icon (16x16 or very small)
+    if (e.target.naturalWidth <= 16 && e.target.naturalHeight <= 16) {
+      setImageErrors(prev => ({ ...prev, [id]: true }));
+    }
+  };
+
   const toggleReveal = async (id, encrypted) => {
     if (revealed[id]) {
       setRevealed({ ...revealed, [id]: null });
@@ -82,6 +94,7 @@ function PasswordList({ passwords, onDelete, onDecrypt, onEdit }) {
                 src={`https://www.google.com/s2/favicons?domain=${domain}&sz=64`}
                 alt={item.website}
                 onError={() => handleImageError(item.id)}
+                onLoad={(e) => handleImageLoad(e, item.id)}
               />
             ) : (
               <div className="logo-fallback-globe">
@@ -103,7 +116,7 @@ function PasswordList({ passwords, onDelete, onDecrypt, onEdit }) {
             <button className="edit-btn" onClick={() => onEdit(item)}>
               <MdEdit />
             </button>
-            <button className="delete-btn" onClick={() => onDelete(item.id)}>
+            <button className="delete-btn" onClick={() => onDelete(item)}>
               <MdDelete />
             </button>
           </div>
