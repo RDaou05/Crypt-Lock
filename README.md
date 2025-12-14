@@ -177,6 +177,10 @@ chmod +x run.sh
 - Windows: Run Command Prompt as Administrator
 - Or use: `python -m pip install --user pyinstaller`
 
+**Mac build icon error ("No module named 'PIL'"):**
+- Install Pillow: `pip3 install Pillow`
+- This is required for converting .ico files to .icns format on macOS
+
 **Verification emails going to spam:**
 - Check your spam/junk folder
 - Mark Firebase emails as "Not Spam"
