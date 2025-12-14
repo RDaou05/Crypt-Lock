@@ -102,4 +102,4 @@ if __name__ == '__main__':
         height=800
     )
     
-    webview.start(debug=True)
+    webview.start(debug=False)
