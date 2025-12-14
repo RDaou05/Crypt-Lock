@@ -22,7 +22,6 @@ env/
 frontend/build/
 dist/
 build/
-*.spec
 
 # IDE
 .vscode/
@@ -33,3 +32,6 @@ build/
 # OS
 .DS_Store
 Thumbs.db
+
+# PyInstaller
+*.spec.bak
