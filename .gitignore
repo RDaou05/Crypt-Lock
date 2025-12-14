@@ -21,6 +21,8 @@ env/
 # Build
 frontend/build/
 dist/
+build/
+*.spec
 
 # IDE
 .vscode/
