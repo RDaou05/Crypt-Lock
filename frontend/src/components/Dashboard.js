@@ -6,8 +6,9 @@ import PasswordList from './PasswordList';
 import Settings from './Settings';
 import SecurityDashboard from './SecurityDashboard';
 import './Dashboard.css';
+import './DeleteModal.css';
 
-const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:5000';
+const API_URL = process.env.REACT_APP_API_URL || 'http://localhost:5001';
 
 function Dashboard({ user, onLogout }) {
   const [passwords, setPasswords] = useState([]);
@@ -16,6 +17,8 @@ function Dashboard({ user, onLogout }) {
   const [isSettingMasterKey, setIsSettingMasterKey] = useState(false);
   const [confirmKey, setConfirmKey] = useState('');
   const [showForm, setShowForm] = useState(false);
+  const [editingPassword, setEditingPassword] = useState(null);
+  const [deleteConfirm, setDeleteConfirm] = useState(null);
   const [error, setError] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
   const [showSettings, setShowSettings] = useState(false);
@@ -46,9 +49,12 @@ function Dashboard({ user, onLogout }) {
 
   const checkMasterKeyExists = async () => {
     try {
+      console.log('Checking master key for user:', user.uid);
       const response = await axios.get(`${API_URL}/api/master-key-exists/${user.uid}`);
+      console.log('Master key exists response:', response.data);
       setIsSettingMasterKey(!response.data.exists);
     } catch (error) {
+      console.error('Error checking master key:', error);
       setIsSettingMasterKey(true);
     }
   };
@@ -96,7 +102,12 @@ function Dashboard({ user, onLogout }) {
   const loadPasswords = async () => {
     try {
       const response = await axios.get(`${API_URL}/api/passwords/${user.uid}`);
-      setPasswords(response.data);
+      const sorted = response.data.sort((a, b) => {
+        const dateA = a.createdAt?.seconds || 0;
+        const dateB = b.createdAt?.seconds || 0;
+        return dateB - dateA;
+      });
+      setPasswords(sorted);
     } catch (error) {
       console.error('Error loading passwords:', error);
     }
@@ -109,26 +120,57 @@ function Dashboard({ user, onLogout }) {
         userKey: masterKey
       });
 
-      await axios.post(`${API_URL}/api/passwords`, {
+      if (editingPassword) {
+        await axios.delete(`${API_URL}/api/passwords/${editingPassword.id}`);
+      }
+
+      const response = await axios.post(`${API_URL}/api/passwords`, {
         userId: user.uid,
         website,
         username,
         password: encrypted.data.encrypted
       });
 
-      loadPasswords();
+      // Add new password to top of list immediately
+      const newPassword = {
+        id: response.data.id,
+        userId: user.uid,
+        website,
+        username,
+        password: encrypted.data.encrypted,
+        createdAt: { seconds: Date.now() / 1000 }
+      };
+      
+      setPasswords([newPassword, ...passwords.filter(p => p.id !== editingPassword?.id)]);
+      
+      // Clear validation cache if website URL changed
+      if (editingPassword && editingPassword.website !== website) {
+        setDecryptedCache({});
+      }
+      
       setShowForm(false);
+      setEditingPassword(null);
     } catch (error) {
-      console.error('Error adding password:', error);
+      console.error('Error saving password:', error);
       alert('Failed to save password');
     }
   };
 
+  const handleEditPassword = async (item) => {
+    try {
+      const decrypted = await handleDecrypt(item.password);
+      setEditingPassword({ ...item, decryptedPassword: decrypted });
+      setShowForm(true);
+    } catch (error) {
+      alert('Failed to decrypt password for editing');
+    }
+  };
+
   const handleDeletePassword = async (id) => {
-    if (!window.confirm('Delete this password?')) return;
     try {
       await axios.delete(`${API_URL}/api/passwords/${id}`);
-      loadPasswords();
+      setPasswords(passwords.filter(p => p.id !== id));
+      setDeleteConfirm(null);
     } catch (error) {
       console.error('Error deleting password:', error);
     }
@@ -216,6 +258,40 @@ function Dashboard({ user, onLogout }) {
       decryptForSearch();
     }
   }, [searchTerm, passwords, masterKey]);
+
+  useEffect(() => {
+    const handleKeyDown = (e) => {
+      if (e.ctrlKey && e.key === 'l') {
+        e.preventDefault();
+        handleLock();
+      }
+    };
+
+    const handleMouseButtons = (e) => {
+      if (e.button === 3 || e.button === 4) {
+        e.preventDefault();
+        return false;
+      }
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('mousedown', handleMouseButtons);
+    window.addEventListener('mouseup', handleMouseButtons);
+
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('mousedown', handleMouseButtons);
+      window.removeEventListener('mouseup', handleMouseButtons);
+    };
+  }, []);
+
+  const handleLock = () => {
+    setMasterKey('');
+    setPasswords([]);
+    setDecryptedCache({});
+    setSearchTerm('');
+    setCurrentView('passwords');
+  };
 
   if (!masterKey) {
     return (
@@ -316,9 +392,9 @@ function Dashboard({ user, onLogout }) {
             </button>
           </div>
           <div className="sidebar-footer">
-            <div className="sidebar-lock">
+            <button className="sidebar-lock" onClick={handleLock} title="Lock (Ctrl+L)">
               <MdLock />
-            </div>
+            </button>
           </div>
         </div>
 
@@ -356,12 +432,13 @@ function Dashboard({ user, onLogout }) {
                 </div>
               </div>
 
-              {showForm && <PasswordForm onSubmit={handleAddPassword} onCancel={() => setShowForm(false)} />}
+              {showForm && <PasswordForm onSubmit={handleAddPassword} onCancel={() => { setShowForm(false); setEditingPassword(null); }} editData={editingPassword} />}
               
               <PasswordList
                 passwords={filteredPasswords}
-                onDelete={handleDeletePassword}
+                onDelete={(item) => setDeleteConfirm(item)}
                 onDecrypt={handleDecrypt}
+                onEdit={handleEditPassword}
               />
             </>
           ) : (
@@ -371,6 +448,19 @@ function Dashboard({ user, onLogout }) {
       </div>
 
       {showSettings && <Settings user={user} onClose={() => setShowSettings(false)} onLogout={onLogout} />}
+      
+      {deleteConfirm && (
+        <div className="delete-modal-overlay" onClick={() => setDeleteConfirm(null)}>
+          <div className="delete-modal" onClick={(e) => e.stopPropagation()}>
+            <h3>Delete Password?</h3>
+            <p>Are you sure you want to delete the password for <strong>{deleteConfirm.website}</strong>?</p>
+            <div className="delete-modal-actions">
+              <button className="btn-cancel" onClick={() => setDeleteConfirm(null)}>Cancel</button>
+              <button className="btn-delete" onClick={() => handleDeletePassword(deleteConfirm.id)}>Delete</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

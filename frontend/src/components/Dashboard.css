@@ -18,12 +18,18 @@
 .master-key-box h2 {
   color: #ffd700;
   margin-bottom: 12px;
-  font-size: 28px;
+  font-size: 24px;
   font-weight: 700;
-  display: flex;
+  text-align: center;
+  display: inline-flex;
   align-items: center;
+  gap: 10px;
+  width: 100%;
   justify-content: center;
-  gap: 12px;
+}
+
+.master-key-box h2 svg {
+  font-size: 28px;
 }
 
 .master-key-box p {
@@ -313,12 +319,27 @@
   font-size: 28px;
   box-shadow: 0 4px 16px rgba(255, 215, 0, 0.4);
   animation: pulse 3s ease-in-out infinite;
+  border: none;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.sidebar-lock:hover {
+  transform: scale(1.1) rotate(15deg);
+  box-shadow: 0 6px 24px rgba(255, 215, 0, 0.6);
+}
+
+.sidebar-lock:active {
+  transform: scale(0.95);
 }
 
 @keyframes pulse {
-  0%, 100% {
+
+  0%,
+  100% {
     box-shadow: 0 4px 16px rgba(255, 215, 0, 0.4);
   }
+
   50% {
     box-shadow: 0 4px 24px rgba(255, 215, 0, 0.6);
   }
@@ -406,23 +427,23 @@
   .topbar {
     padding: 0 16px;
   }
-  
+
   .topbar-search {
     display: none;
   }
-  
+
   .user-email {
     display: none;
   }
-  
+
   .sidebar-nav {
     display: none;
   }
-  
+
   .content-area {
     padding: 16px;
   }
-  
+
   .stats-grid {
     grid-template-columns: 1fr;
   }
