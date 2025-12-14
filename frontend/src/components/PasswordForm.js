@@ -1,11 +1,19 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { MdClose } from 'react-icons/md';
 import './PasswordForm.css';
 
-function PasswordForm({ onSubmit, onCancel }) {
-  const [website, setWebsite] = useState('');
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
+function PasswordForm({ onSubmit, onCancel, editData }) {
+  const [website, setWebsite] = useState(editData?.website || '');
+  const [username, setUsername] = useState(editData?.username || '');
+  const [password, setPassword] = useState(editData?.decryptedPassword || '');
+
+  useEffect(() => {
+    if (editData) {
+      setWebsite(editData.website || '');
+      setUsername(editData.username || '');
+      setPassword(editData.decryptedPassword || '');
+    }
+  }, [editData]);
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -19,7 +27,7 @@ function PasswordForm({ onSubmit, onCancel }) {
     <div className="password-form-overlay" onClick={onCancel}>
       <div className="password-form-modal" onClick={(e) => e.stopPropagation()}>
         <div className="password-form-header">
-          <h2>Add New Password</h2>
+          <h2>{editData ? 'Edit Password' : 'Add New Password'}</h2>
           <button className="password-form-close" onClick={onCancel}>
             <MdClose />
           </button>
@@ -57,7 +65,7 @@ function PasswordForm({ onSubmit, onCancel }) {
           </div>
           <div className="form-actions">
             <button type="button" className="btn-secondary" onClick={onCancel}>Cancel</button>
-            <button type="submit" className="btn-primary">Save Password</button>
+            <button type="submit" className="btn-primary">{editData ? 'Update Password' : 'Save Password'}</button>
           </div>
         </form>
       </div>

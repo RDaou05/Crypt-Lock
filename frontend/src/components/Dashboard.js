@@ -16,6 +16,7 @@ function Dashboard({ user, onLogout }) {
   const [isSettingMasterKey, setIsSettingMasterKey] = useState(false);
   const [confirmKey, setConfirmKey] = useState('');
   const [showForm, setShowForm] = useState(false);
+  const [editingPassword, setEditingPassword] = useState(null);
   const [error, setError] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
   const [showSettings, setShowSettings] = useState(false);
@@ -99,7 +100,12 @@ function Dashboard({ user, onLogout }) {
   const loadPasswords = async () => {
     try {
       const response = await axios.get(`${API_URL}/api/passwords/${user.uid}`);
-      setPasswords(response.data);
+      const sorted = response.data.sort((a, b) => {
+        const dateA = a.createdAt?.seconds || 0;
+        const dateB = b.createdAt?.seconds || 0;
+        return dateB - dateA;
+      });
+      setPasswords(sorted);
     } catch (error) {
       console.error('Error loading passwords:', error);
     }
@@ -112,18 +118,43 @@ function Dashboard({ user, onLogout }) {
         userKey: masterKey
       });
 
-      await axios.post(`${API_URL}/api/passwords`, {
+      if (editingPassword) {
+        await axios.delete(`${API_URL}/api/passwords/${editingPassword.id}`);
+      }
+
+      const response = await axios.post(`${API_URL}/api/passwords`, {
         userId: user.uid,
         website,
         username,
         password: encrypted.data.encrypted
       });
 
-      loadPasswords();
+      // Add new password to top of list immediately
+      const newPassword = {
+        id: response.data.id,
+        userId: user.uid,
+        website,
+        username,
+        password: encrypted.data.encrypted,
+        createdAt: { seconds: Date.now() / 1000 }
+      };
+      
+      setPasswords([newPassword, ...passwords.filter(p => p.id !== editingPassword?.id)]);
       setShowForm(false);
+      setEditingPassword(null);
     } catch (error) {
-      console.error('Error adding password:', error);
+      console.error('Error saving password:', error);
       alert('Failed to save password');
+    }
+  };
+
+  const handleEditPassword = async (item) => {
+    try {
+      const decrypted = await handleDecrypt(item.password);
+      setEditingPassword({ ...item, decryptedPassword: decrypted });
+      setShowForm(true);
+    } catch (error) {
+      alert('Failed to decrypt password for editing');
     }
   };
 
@@ -393,12 +424,13 @@ function Dashboard({ user, onLogout }) {
                 </div>
               </div>
 
-              {showForm && <PasswordForm onSubmit={handleAddPassword} onCancel={() => setShowForm(false)} />}
+              {showForm && <PasswordForm onSubmit={handleAddPassword} onCancel={() => { setShowForm(false); setEditingPassword(null); }} editData={editingPassword} />}
               
               <PasswordList
                 passwords={filteredPasswords}
                 onDelete={handleDeletePassword}
                 onDecrypt={handleDecrypt}
+                onEdit={handleEditPassword}
               />
             </>
           ) : (
