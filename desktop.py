@@ -20,7 +20,14 @@ from backend.app import app as backend_app
 
 # Create new Flask app for production
 production_app = Flask(__name__)
-CORS(production_app)
+CORS(production_app, resources={r"/api/*": {"origins": "*"}})
+
+@production_app.after_request
+def after_request(response):
+    response.headers['Access-Control-Allow-Origin'] = '*'
+    response.headers['Access-Control-Allow-Headers'] = 'Content-Type,Authorization'
+    response.headers['Access-Control-Allow-Methods'] = 'GET,POST,DELETE,OPTIONS'
+    return response
 
 # Copy all backend routes
 for rule in backend_app.url_map.iter_rules():
@@ -74,9 +81,9 @@ def start_flask():
     if getattr(sys, 'frozen', False):
         print('Starting production Flask server...')
         print(f'Base path: {get_base_path()}')
-        production_app.run(port=5002, debug=False, use_reloader=False, host='127.0.0.1', threaded=True)
+        production_app.run(port=5002, debug=True, use_reloader=False, host='127.0.0.1', threaded=True)
     else:
-        backend_app.run(port=5002, debug=False, use_reloader=False, host='127.0.0.1')
+        backend_app.run(port=5002, debug=True, use_reloader=False, host='127.0.0.1')
 
 if __name__ == '__main__':
     flask_thread = threading.Thread(target=start_flask, daemon=True)
@@ -102,4 +109,4 @@ if __name__ == '__main__':
         height=800
     )
     
-    webview.start(debug=False)
+    webview.start(debug=True)

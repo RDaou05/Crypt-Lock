@@ -59,8 +59,14 @@
  [],
  False,
  False,
+<<<<<<< Updated upstream
  1765766045,
  [('runw',
    '/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/site-packages/PyInstaller/bootloader/Darwin-64bit/runw',
+=======
+ 1766167024,
+ [('runw.exe',
+   'C:\\Python312\\Lib\\site-packages\\PyInstaller\\bootloader\\Windows-64bit-intel\\runw.exe',
+>>>>>>> Stashed changes
    'EXECUTABLE')],
  '/Library/Frameworks/Python.framework/Versions/3.13/Python')
