@@ -171,3 +171,55 @@
   background: #4a4a4a;
   border-color: #ff6b6b;
 }
+
+.delete-confirm {
+  background: #1a1a1a;
+  border: 1px solid #3a3a3a;
+  border-radius: 8px;
+  padding: 16px;
+}
+
+.delete-confirm p {
+  color: #999;
+  font-size: 14px;
+  margin-bottom: 16px;
+  line-height: 1.5;
+}
+
+.delete-confirm .error {
+  color: #ff6b6b;
+  font-size: 13px;
+  margin-bottom: 12px;
+}
+
+.delete-actions {
+  display: flex;
+  gap: 12px;
+}
+
+.cancel-btn {
+  flex: 1;
+  padding: 12px;
+  background: #3a3a3a;
+  color: #fff;
+  border: 1px solid #4a4a4a;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 500;
+  transition: all 0.2s;
+}
+
+.cancel-btn:hover {
+  background: #4a4a4a;
+}
+
+.delete-actions .danger-btn {
+  flex: 1;
+  background: #df4a4a;
+  color: #fff;
+  border: none;
+}
+
+.delete-actions .danger-btn:hover {
+  background: #ff5252;
+}

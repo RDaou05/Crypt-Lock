@@ -10,7 +10,7 @@ import hashlib
 app = Flask(__name__)
 
 # Complete CORS setup
-CORS(app, resources={r"/api/*": {"origins": "*"}})
+CORS(app, resources={r"/api/*": {"origins": "*", "methods": ["GET", "POST", "DELETE", "OPTIONS"]}})
 
 @app.after_request
 def after_request(response):
@@ -117,6 +117,21 @@ def master_key_exists(user_id):
         return jsonify({'exists': False})
     doc = db.collection('master_keys').document(user_id).get()
     return jsonify({'exists': doc.exists})
+
+@app.route('/api/user/<user_id>', methods=['DELETE'])
+def delete_user_data(user_id):
+    if not db:
+        return jsonify({'error': 'Firebase not configured'}), 500
+    
+    # Delete all passwords
+    passwords = db.collection('passwords').where('userId', '==', user_id).stream()
+    for password in passwords:
+        password.reference.delete()
+    
+    # Delete master key
+    db.collection('master_keys').document(user_id).delete()
+    
+    return jsonify({'success': True})
 
 if __name__ == '__main__':
     app.run(debug=True, port=5002, host='127.0.0.1')
