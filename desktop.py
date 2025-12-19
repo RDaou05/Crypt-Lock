@@ -81,9 +81,9 @@ def start_flask():
     if getattr(sys, 'frozen', False):
         print('Starting production Flask server...')
         print(f'Base path: {get_base_path()}')
-        production_app.run(port=5002, debug=True, use_reloader=False, host='127.0.0.1', threaded=True)
+        production_app.run(port=5002, debug=False, use_reloader=False, host='127.0.0.1', threaded=True)
     else:
-        backend_app.run(port=5002, debug=True, use_reloader=False, host='127.0.0.1')
+        backend_app.run(port=5002, debug=False, use_reloader=False, host='127.0.0.1')
 
 if __name__ == '__main__':
     flask_thread = threading.Thread(target=start_flask, daemon=True)
@@ -109,4 +109,4 @@ if __name__ == '__main__':
         height=800
     )
     
-    webview.start(debug=True)
+    webview.start(debug=False)
